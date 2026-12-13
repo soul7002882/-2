@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منشئ السيرة الذاتية التفاعلي | CV Builder</title>
+  <!-- خطوط عربية احترافية من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary-color: #1e3a8a; /* الأزرق الكحلي الافتراضي */
+      --primary-light: #eff6ff;
+      --bg-app: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-dark);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* الشريط العلوي */
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      z-index: 10;
+    }
+
+    .topbar-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    /* منتقي الألوان */
+    .color-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .color-picker-group span {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .color-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .color-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .color-btn.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px #0f172a;
+      transform: scale(1.1);
+    }
+
+    /* زر الطباعة */
+    .btn-print {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-print:hover {
+      opacity: 0.92;
+    }
+
+    .btn-print:active {
+      transform: scale(0.98);
+    }
+
+    /* التخطيط الرئيسي المقسم إلى عمودين */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* العمود الأيمن: نموذج الإدخال */
+    .editor-pane {
+      width: 45%;
+      background: #ffffff;
+      border-left: 1px solid var(--border-color);
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .form-section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .form-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .form-section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--text-dark);
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 75px;
+    }
+
+    .dynamic-card {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .btn-add {
+      background: var(--primary-light);
+      color: var(--primary-color);
+      border: 1px dashed var(--primary-color);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: #dbeafe;
+    }
+
+    .btn-remove {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      float: left;
+      margin-bottom: 8px;
+    }
+
+    /* العمود الأيسر: المعاينة الحية */
+    .preview-pane {
+      width: 55%;
+      background: #cbd5e1;
+      padding: 30px;
+      overflow-y: auto;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* ورقة السيرة الذاتية بمقاس A4 */
+    .cv-paper {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+      padding: 18mm 20mm;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      color: #1e293b;
+    }
+
+    /* تصميم السيرة الذاتية الداخلي */
+    .cv-header {
+      border-bottom: 3px solid var(--primary-color);
+      padding-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .cv-name {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .cv-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #475569;
+    }
+
+    .cv-contact {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.9rem;
+      color: #334155;
+      text-align: left;
+    }
+
+    .cv-contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .cv-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cv-section-heading {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary-color);
+      background: var(--primary-light);
+      padding: 6px 12px;
+      border-right: 4px solid var(--primary-color);
+      border-radius: 4px 0 0 4px;
+    }
+
+    .cv-summary-text {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #334155;
+      white-space: pre-line;
+    }
+
+    .cv-item {
+      margin-bottom: 8px;
+    }
+
+    .cv-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 2px;
+    }
+
+    .cv-item-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .cv-item-date {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+
+    .cv-item-subtitle {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .cv-item-desc {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #334155;
+      white-space: pre-line;
+    }
+
+    .cv-skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cv-skill-tag {
+      background: var(--primary-light);
+      color: var(--primary-color);
+      border: 1px solid var(--primary-color);
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* إعدادات الطباعة وتصدير PDF */
+    @page {
+      size: A4;
+      margin: 0;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        height: auto;
+        overflow: visible;
+      }
+
+      .topbar, .editor-pane {
+        display: none !important;
+      }
+
+      .workspace {
+        display: block;
+        overflow: visible;
+      }
+
+      .preview-pane {
+        width: 100%;
+        padding: 0;
+        background: #ffffff;
+        overflow: visible;
+      }
+
+      .cv-paper {
+        width: 210mm;
+        min-height: 297mm;
+        box-shadow: none;
+        margin: 0;
+        padding: 15mm 18mm;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    /* التجاوب مع الشاشات الصغيرة */
+    @media (max-width: 1024px) {
+      body {
+        height: auto;
+        overflow: auto;
+      }
+      .workspace {
+        flex-direction: column;
+      }
+      .editor-pane, .preview-pane {
+        width: 100%;
+      }
+      .cv-paper {
+        width: 100%;
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="topbar-title">
+      <span>📄 منشئ السيرة الذاتية الاحترافي</span>
+    </div>
+
+    <div class="topbar-actions">
+      <!-- تبديل بين 3 ألوان احترافية -->
+      <div class="color-picker-group">
+        <span>لون السيرة:</span>
+        <button class="color-btn active" style="background-color: #1e3a8a;" data-primary="#1e3a8a" data-light="#eff6ff" title="أزرق كحلي" onclick="changeTheme(this)"></button>
+        <button class="color-btn" style="background-color: #065f46;" data-primary="#065f46" data-light="#ecfdf5" title="أخضر زمردي" onclick="changeTheme(this)"></button>
+        <button class="color-btn" style="background-color: #334155;" data-primary="#334155" data-light="#f1f5f9" title="رمادي فحمي" onclick="changeTheme(this)"></button>
+      </div>
+
+      <!-- زر حفظ PDF -->
+      <button class="btn-print" onclick="window.print()">
+        <span>🖨️ حفظ كملف PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- مساحة العمل المقسمة إلى عمودين -->
+  <main class="workspace">
+    
+    <!-- العمود الأيمن: نموذج الإدخال -->
+    <section class="editor-pane">
+      
+      <!-- المعلومات الأساسية -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <h2 class="form-section-title">1. المعلومات الشخصية</h2>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>الاسم الكامل</label>
+            <input type="text" id="inputName" value="أحمد محمد العتيبي" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>المسمى الوظيفي</label>
+            <input type="text" id="inputTitle" value="مطور واجهات أمامية (Frontend Developer)" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>رقم الهاتف</label>
+            <input type="text" id="inputPhone" value="+966 50 123 4567" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="inputEmail" value="ahmed.dev@example.com" oninput="updatePreview()">
+          </div>
+          <div class="form-group full-width">
+            <label>النبذة التعريفية (الملخص المهني)</label>
+            <textarea id="inputSummary" oninput="updatePreview()">مطور برمجيات شغوف بخبرة تزيد عن 4 سنوات في تصميم وبناء تطبيقات الويب التفاعلية سريعة الاستجابة. أتميز بالقدرة على تحويل المتطلبات المعقدة إلى واجهات مستخدم سلسة وعالية الأداء.</textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- الخبرات العملية -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <h2 class="form-section-title">2. الخبرات العملية</h2>
+        </div>
+        <div id="experienceList"></div>
+        <button type="button" class="btn-add" onclick="addExperience()">+ إضافة خبرة عملية جديدة</button>
+      </div>
+
+      <!-- التعليم -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <h2 class="form-section-title">3. المؤهلات العلمية</h2>
+        </div>
+        <div id="educationList"></div>
+        <button type="button" class="btn-add" onclick="addEducation()">+ إضافة مؤهل علمي جديد</button>
+      </div>
+
+      <!-- المهارات -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <h2 class="form-section-title">4. المهارات</h2>
+        </div>
+        <div class="form-group">
+          <label>اكتب المهارات مفصولة بفاصلة (، أو ,)</label>
+          <input type="text" id="inputSkills" value="HTML5, CSS3, JavaScript, React, إدارة المشاريع, العمل الجماعي, التصميم المتجاوب" oninput="updatePreview()">
+        </div>
+      </div>
+
+    </section>
+
+    <!-- العمود الأيسر: المعاينة الحية A4 -->
+    <section class="preview-pane">
+      <article class="cv-paper" id="cvPaper">
+        
+        <!-- الترويسة -->
+        <header class="cv-header">
+          <div>
+            <h1 class="cv-name" id="previewName">أحمد محمد العتيبي</h1>
+            <div class="cv-title" id="previewTitle">مطور واجهات أمامية (Frontend Developer)</div>
+          </div>
+          <div class="cv-contact">
+            <div class="cv-contact-item" id="previewPhoneContainer">
+              <span>📞</span>
+              <span id="previewPhone">+966 50 123 4567</span>
+            </div>
+            <div class="cv-contact-item" id="previewEmailContainer">
+              <span>✉️</span>
+              <span id="previewEmail">ahmed.dev@example.com</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- النبذة -->
+        <section class="cv-section" id="previewSummarySection">
+          <h2 class="cv-section-heading">النبذة التعريفية</h2>
+          <p class="cv-summary-text" id="previewSummary"></p>
+        </section>
+
+        <!-- الخبرات -->
+        <section class="cv-section" id="previewExpSection">
+          <h2 class="cv-section-heading">الخبرات العملية</h2>
+          <div id="previewExpList"></div>
+        </section>
+
+        <!-- التعليم -->
+        <section class="cv-section" id="previewEduSection">
+          <h2 class="cv-section-heading">التعليم والمؤهلات</h2>
+          <div id="previewEduList"></div>
+        </section>
+
+        <!-- المهارات -->
+        <section class="cv-section" id="previewSkillsSection">
+          <h2 class="cv-section-heading">المهارات</h2>
+          <div class="cv-skills-list" id="previewSkillsList"></div>
+        </section>
+
+      </article>
+    </section>
+
+  </main>
+
+  <script>
+    // بيانات ابتدائية للخبرات والتعليم
+    let experiences = [
+      {
+        role: "مطور واجهات أمامية أول",
+        company: "شركة التقنية الحديثة - الرياض",
+        period: "2023 - حتى الآن",
+        desc: "قيادة فريق تطوير الواجهات وبناء لوحات تحكم تفاعلية متكاملة وتحسين سرعة تحميل الصفحات بنسبة 40%."
+      },
+      {
+        role: "مطور ويب",
+        company: "مؤسسة الحلول الرقمية - جدة",
+        period: "2021 - 2023",
+        desc: "تصميم وبرمجة المواقع التعريفية والمتاجر الإلكترونية المتوافقة مع جميع الأجهزة."
+      }
+    ];
+
+    let educations = [
+      {
+        degree: "بكالوريوس علوم الحاسب الآلي",
+        institution: "جامعة الملك سعود",
+        year: "2017 - 2021"
+      }
+    ];
+
+    // تغيير اللون الاحترافي
+    function changeTheme(btn) {
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.documentElement.style.setProperty('--primary-color', btn.dataset.primary);
+      document.documentElement.style.setProperty('--primary-light', btn.dataset.light);
+    }
+
+    // عرض حقول الخبرات في النموذج
+    function renderExperienceInputs() {
+      const container = document.getElementById('experienceList');
+      container.innerHTML = '';
+      experiences.forEach((exp, index) => {
+        container.innerHTML += `
+          <div class="dynamic-card">
+            <button type="button" class="btn-remove" onclick="removeExperience(${index})">حذف</button>
+            <div class="form-grid" style="clear: both;">
+              <div class="form-group">
+                <label>المسمى الوظيفي</label>
+                <input type="text" value="${exp.role}" oninput="updateExp(${index}, 'role', this.value)">
+              </div>
+              <div class="form-group">
+                <label>اسم الشركة / الجهة</label>
+                <input type="text" value="${exp.company}" oninput="updateExp(${index}, 'company', this.value)">
+              </div>
+              <div class="form-group full-width">
+                <label>الفترة الزمنية</label>
+                <input type="text" value="${exp.period}" oninput="updateExp(${index}, 'period', this.value)">
+              </div>
+              <div class="form-group full-width">
+                <label>المهام والإنجازات</label>
+                <textarea oninput="updateExp(${index}, 'desc', this.value)">${exp.desc}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function addExperience() {
+      experiences.push({ role: "", company: "", period: "", desc: "" });
+      renderExperienceInputs();
+      updatePreview();
+    }
+
+    function removeExperience(index) {
+      experiences.splice(index, 1);
+      renderExperienceInputs();
+      updatePreview();
+    }
+
+    function updateExp(index, field, value) {
+      experiences[index][field] = value;
+      updatePreview();
+    }
+
+    // عرض حقول التعليم في النموذج
+    function renderEducationInputs() {
+      const container = document.getElementById('educationList');
+      container.innerHTML = '';
+      educations.forEach((edu, index) => {
+        container.innerHTML += `
+          <div class="dynamic-card">
+            <button type="button" class="btn-remove" onclick="removeEducation(${index})">حذف</button>
+            <div class="form-grid" style="clear: both;">
+              <div class="form-group full-width">
+                <label>الدرجة العلمية / التخصص</label>
+                <input type="text" value="${edu.degree}" oninput="updateEdu(${index}, 'degree', this.value)">
+              </div>
+              <div class="form-group">
+                <label>الجامعة / المؤسسة التعليمية</label>
+                <input type="text" value="${edu.institution}" oninput="updateEdu(${index}, 'institution', this.value)">
+              </div>
+              <div class="form-group">
+                <label>سنة التخرج / الفترة</label>
+                <input type="text" value="${edu.year}" oninput="updateEdu(${index}, 'year', this.value)">
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function addEducation() {
+      educations.push({ degree: "", institution: "", year: "" });
+      renderEducationInputs();
+      updatePreview();
+    }
+
+    function removeEducation(index) {
+      educations.splice(index, 1);
+      renderEducationInputs();
+      updatePreview();
+    }
+
+    function updateEdu(index, field, value) {
+      educations[index][field] = value;
+      updatePreview();
+    }
+
+    // تحديث المعاينة الحية
+    function updatePreview() {
+      // البيانات الأساسية
+      document.getElementById('previewName').textContent = document.getElementById('inputName').value || 'الاسم الكامل';
+      document.getElementById('previewTitle').textContent = document.getElementById('inputTitle').value || 'المسمى الوظيفي';
+
+      const phone = document.getElementById('inputPhone').value.trim();
+      document.getElementById('previewPhone').textContent = phone;
+      document.getElementById('previewPhoneContainer').style.display = phone ? 'flex' : 'none';
+
+      const email = document.getElementById('inputEmail').value.trim();
+      document.getElementById('previewEmail').textContent = email;
+      document.getElementById('previewEmailContainer').style.display = email ? 'flex' : 'none';
+
+      const summary = document.getElementById('inputSummary').value.trim();
+      document.getElementById('previewSummary').textContent = summary;
+      document.getElementById('previewSummarySection').style.display = summary ? 'flex' : 'none';
+
+      // تحديث الخبرات في المعاينة
+      const expContainer = document.getElementById('previewExpList');
+      expContainer.innerHTML = '';
+      experiences.forEach(exp => {
+        if (exp.role || exp.company || exp.desc) {
+          expContainer.innerHTML += `
+            <div class="cv-item">
+              <div class="cv-item-header">
+                <span class="cv-item-title">${exp.role}</span>
+                <span class="cv-item-date">${exp.period}</span>
+              </div>
+              <div class="cv-item-subtitle">${exp.company}</div>
+              <div class="cv-item-desc">${exp.desc}</div>
+            </div>
+          `;
+        }
+      });
+      document.getElementById('previewExpSection').style.display = expContainer.innerHTML ? 'flex' : 'none';
+
+      // تحديث التعليم في المعاينة
+      const eduContainer = document.getElementById('previewEduList');
+      eduContainer.innerHTML = '';
+      educations.forEach(edu => {
+        if (edu.degree || edu.institution) {
+          eduContainer.innerHTML += `
+            <div class="cv-item">
+              <div class="cv-item-header">
+                <span class="cv-item-title">${edu.degree}</span>
+                <span class="cv-item-date">${edu.year}</span>
+              </div>
+              <div class="cv-item-subtitle">${edu.institution}</div>
+            </div>
+          `;
+        }
+      });
+      document.getElementById('previewEduSection').style.display = eduContainer.innerHTML ? 'flex' : 'none';
+
+      // تحديث المهارات في المعاينة
+      const skillsRaw = document.getElementById('inputSkills').value;
+      const skillsArray = skillsRaw.split(/[,،]/).map(s => s.trim()).filter(s => s !== '');
+      const skillsContainer = document.getElementById('previewSkillsList');
+      skillsContainer.innerHTML = '';
+      skillsArray.forEach(skill => {
+        skillsContainer.innerHTML += `<span class="cv-skill-tag">${skill}</span>`;
+      });
+      document.getElementById('previewSkillsSection').style.display = skillsArray.length ? 'flex' : 'none';
+    }
+
+    // التهيئة الأولية عند فتح الصفحة
+    renderExperienceInputs();
+    renderEducationInputs();
+    updatePreview();
+  </script>
+</body>
+</html>
